@@ -1,2 +1,15 @@
 ancestor: null
-releases: {}
+releases:
+  0.0.1:
+    changes:
+      minor_changes:
+        - Add the ``greeter`` role to install and configure the Noctalia Greeter for
+          greetd.
+        - Add the ``luciole`` role to install and configure the Luciole file manager.
+        - Add the ``noctalia`` role to install and configure the Noctalia desktop shell.
+        - Add the ``terra`` role to add the Terra package repository on Fedora.
+        - Add the ``to_toml`` filter to convert a dictionary to a TOML document.
+        - Add the ``umbriel`` role to install and configure the Umbriel Wayland compositor.
+    fragments:
+      - 10-initial-roles.yml
+    release_date: "2026-12-14"
