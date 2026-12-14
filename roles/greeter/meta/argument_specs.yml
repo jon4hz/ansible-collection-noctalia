@@ -1,0 +1,34 @@
+---
+argument_specs:
+  main:
+    short_description: Install and configure the Noctalia Greeter for greetd.
+    description:
+      - Installs the Noctalia Greeter, points the C([default_session]) of
+        C(/etc/greetd/config.toml) at it and makes greetd the display manager.
+      - On Fedora the package comes from the Terra repository, which is added
+        by the C(terra) role.
+    options:
+      greeter_packages:
+        description: Packages to install.
+        type: list
+        elements: str
+        required: false
+        default: ["noctalia-greeter"]
+      greeter_config:
+        description:
+          - Settings rendered as TOML to
+            C(/var/lib/noctalia-greeter/greeter.toml). See
+            U(https://docs.noctalia.dev/greeter/configuration/).
+          - Nothing is written when empty.
+        type: dict
+        required: false
+        default: {}
+      greeter_enabled:
+        description:
+          - Make greetd the display manager by pointing
+            C(display-manager.service) at it.
+          - This replaces the current display manager on the next boot. The
+            running display manager is not stopped.
+        type: bool
+        required: false
+        default: true

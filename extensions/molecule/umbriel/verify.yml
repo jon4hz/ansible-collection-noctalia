@@ -1,0 +1,27 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Validate the config of each user
+      ansible.builtin.command:
+        cmd: "umbriel config validate -c /home/{{ item }}/.config/umbriel/config.toml"
+      loop: [cyclops, storm]
+      changed_when: false
+
+    - name: Read the config
+      ansible.builtin.slurp:
+        src: /home/storm/.config/umbriel/config.toml
+      register: umbriel_config_file
+
+    - name: Stat the config
+      ansible.builtin.stat:
+        path: /home/storm/.config/umbriel/config.toml
+      register: umbriel_config_stat
+
+    - name: The config holds the settings and belongs to the user
+      ansible.builtin.assert:
+        that:
+          - "'[input.touchpad]\nenabled = false' in umbriel_config_file.content | b64decode"
+          - umbriel_config_stat.stat.pw_name == 'storm'

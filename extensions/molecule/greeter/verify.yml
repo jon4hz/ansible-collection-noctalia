@@ -1,0 +1,31 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the config files
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      loop:
+        - /etc/greetd/config.toml
+        - /var/lib/noctalia-greeter/greeter.toml
+      register: greeter_files
+
+    - name: The greeter is the default session and is configured
+      ansible.builtin.assert:
+        that:
+          - greeter_files.results[0].content | b64decode is regex('(?m)^command = "/usr/bin/noctalia-greeter-session"$')
+          - greeter_files.results[0].content | b64decode is regex('(?m)^user = "greeter"$')
+          - "'agreety' not in greeter_files.results[0].content | b64decode | regex_replace('(?m)^#.*$', '')"
+          - "'[user]\ndefault = \"cyclops\"' in greeter_files.results[1].content | b64decode"
+
+    - name: Stat the display manager alias
+      ansible.builtin.stat:
+        path: /etc/systemd/system/display-manager.service
+      register: greeter_alias
+
+    - name: Greetd is the display manager
+      ansible.builtin.assert:
+        that:
+          - greeter_alias.stat.lnk_target == '/usr/lib/systemd/system/greetd.service'

@@ -1,0 +1,51 @@
+---
+argument_specs:
+  main:
+    short_description: Install and configure the Noctalia desktop shell.
+    description:
+      - Installs the Noctalia shell and writes a per-user configuration.
+      - The written config is checked with C(noctalia config validate).
+      - Settings changed in the Noctalia GUI are stored in
+        C(~/.local/state/noctalia/settings.toml) and override the config
+        managed by this role.
+    options:
+      noctalia_packages:
+        description: Packages to install.
+        type: list
+        elements: str
+        required: false
+        default: ["noctalia"]
+      noctalia_users:
+        description:
+          - Users to write the config for. They must already exist.
+        type: list
+        elements: str
+        required: false
+        default: []
+      noctalia_config:
+        description:
+          - Settings rendered as TOML to C(~/.config/noctalia/config.toml) of every
+            user in O(noctalia_users). See U(https://docs.noctalia.dev/noctalia/v5.7.0/configuration/).
+          - Nothing is written when empty.
+        type: dict
+        required: false
+        default: {}
+      noctalia_palettes:
+        description:
+          - Custom palette files to copy to C(~/.config/noctalia/palettes/) of
+            every user in O(noctalia_users).
+        type: list
+        elements: path
+        required: false
+        default: []
+      noctalia_service_wanted_by:
+        description:
+          - Systemd user unit that starts Noctalia, for example
+            V(umbriel-session.target), V(niri.service) or
+            V(wayland-session@hyprland.desktop.target).
+          - When set, the packaged C(noctalia.service) user unit is installed
+            and enabled for every user in O(noctalia_users).
+          - When empty, start Noctalia from the compositor config instead.
+        type: str
+        required: false
+        default: ""

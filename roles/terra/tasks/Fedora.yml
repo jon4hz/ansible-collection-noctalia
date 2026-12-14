@@ -1,0 +1,12 @@
+---
+- name: Fedora | Add the Terra repository
+  ansible.builtin.yum_repository:
+    name: terra
+    description: Terra $releasever
+    baseurl: https://repos.fyralabs.com/terra$releasever
+    gpgkey: https://repos.fyralabs.com/terra$releasever/key.asc
+    gpgcheck: true
+    repo_gpgcheck: true
+    skip_if_unavailable: true
+    metadata_expire: 4h
+    state: present

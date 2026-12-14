@@ -1,0 +1,18 @@
+---
+galaxy_info:
+  author: jon4hz
+  description: Add the Terra package repository on Fedora.
+  license: GPL-3.0-only
+  min_ansible_version: "2.15"
+  platforms:
+    - name: ArchLinux
+      versions:
+        - all
+    - name: Fedora
+      versions:
+        - all
+  galaxy_tags:
+    - noctalia
+    - terra
+
+dependencies: []

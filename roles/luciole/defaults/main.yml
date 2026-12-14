@@ -1,0 +1,12 @@
+---
+# Packages to install in addition to luciole itself (`luciole` on Arch Linux,
+# `luciole-nightly` on Fedora), e.g. `ffmpeg`, `poppler-utils` or `bat`
+luciole_extra_packages: []
+
+# Users to configure luciole for, they must already exist
+luciole_users: []
+
+# Settings written to ~/.config/luciole/config.toml of every user, see
+# https://docs.noctalia.dev/luciole/configuration/
+# Nothing is written when empty.
+luciole_config: {}

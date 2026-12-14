@@ -1,0 +1,39 @@
+---
+- name: Add the Terra repository
+  ansible.builtin.include_role:
+    name: jon4hz.noctalia.terra
+
+- name: Install the greeter
+  ansible.builtin.package:
+    name: "{{ greeter_packages }}"
+    state: present
+
+- name: Point greetd at the greeter
+  community.general.ini_file:
+    path: /etc/greetd/config.toml
+    section: default_session
+    option: "{{ item.key }}"
+    value: '"{{ item.value }}"'
+    mode: "0644"
+  loop: "{{ {'command': '/usr/bin/noctalia-greeter-session', 'user': 'greeter'} | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Write the greeter config
+  ansible.builtin.copy:
+    content: "# Managed by Ansible\n{{ greeter_config | jon4hz.noctalia.to_toml }}"
+    dest: /var/lib/noctalia-greeter/greeter.toml
+    owner: root
+    group: root
+    mode: "0644"
+  when: greeter_config | length > 0
+
+# Same result as `systemctl enable --force greetd`: greetd takes over the
+# display-manager.service alias from any other display manager
+- name: Make greetd the display manager
+  ansible.builtin.file:
+    src: /usr/lib/systemd/system/greetd.service
+    dest: /etc/systemd/system/display-manager.service
+    state: link
+    force: true
+  when: greeter_enabled | bool

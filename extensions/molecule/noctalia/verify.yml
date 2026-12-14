@@ -1,0 +1,49 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Export the merged config of each user
+      ansible.builtin.command:
+        cmd: noctalia config export
+      environment:
+        NOCTALIA_CONFIG_HOME: "/home/{{ item }}/.config"
+      loop: [cyclops, storm]
+      register: noctalia_export
+      changed_when: false
+
+    - name: The settings are picked up by noctalia
+      ansible.builtin.assert:
+        that:
+          - item.stdout is regex('(?m)^custom_palette = "Cerebro"$')
+          - item.stdout is regex('(?m)^position = "top"$')
+      loop: "{{ noctalia_export.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Stat the managed files
+      ansible.builtin.stat:
+        path: "/home/storm/.config/{{ item }}"
+      loop:
+        - noctalia/config.toml
+        - noctalia/palettes/Cerebro.json
+        - systemd/user/noctalia.service
+        - systemd/user/umbriel-session.target.wants/noctalia.service
+        - systemd
+      register: noctalia_files
+
+    - name: The managed files exist and belong to the user
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == 'storm'
+      loop: "{{ noctalia_files.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: The user unit is enabled
+      ansible.builtin.assert:
+        that:
+          - noctalia_files.results[3].stat.islnk
+          - noctalia_files.results[3].stat.lnk_target == '../noctalia.service'

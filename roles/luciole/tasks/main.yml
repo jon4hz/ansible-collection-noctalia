@@ -1,0 +1,29 @@
+---
+- name: Load the distribution specific variables
+  ansible.builtin.include_vars: "{{ item }}"
+  with_first_found:
+    - "{{ ansible_facts['distribution'] }}.yml"
+    # derivatives such as EndeavourOS
+    - "{{ ansible_facts['os_family'] }}.yml"
+
+- name: Add the Terra repository
+  ansible.builtin.include_role:
+    name: jon4hz.noctalia.terra
+
+- name: Install luciole
+  ansible.builtin.package:
+    name: "{{ __luciole_packages + luciole_extra_packages }}"
+    state: present
+
+- name: Look up the users
+  ansible.builtin.getent:
+    database: passwd
+
+- name: Configure luciole for each user
+  ansible.builtin.include_tasks: user.yml
+  vars:
+    __luciole_user_home: "{{ ansible_facts['getent_passwd'][luciole_user][4] }}"
+    __luciole_user_group: "{{ ansible_facts['getent_passwd'][luciole_user][2] }}"
+  loop: "{{ luciole_users }}"
+  loop_control:
+    loop_var: luciole_user

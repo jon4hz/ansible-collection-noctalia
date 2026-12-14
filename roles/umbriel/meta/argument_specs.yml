@@ -1,0 +1,33 @@
+---
+argument_specs:
+  main:
+    short_description: Install and configure the Umbriel Wayland compositor.
+    description:
+      - Installs Umbriel and writes a per-user configuration.
+      - On Fedora the package comes from the Terra repository, which is added
+        by the C(terra) role.
+      - The config is checked with C(umbriel config validate) before it is
+        written. Use absolute paths in C([include]), relative ones cannot be
+        resolved during that check.
+    options:
+      umbriel_packages:
+        description: Packages to install.
+        type: list
+        elements: str
+        required: false
+        default: ["umbriel"]
+      umbriel_users:
+        description:
+          - Users to write the config for. They must already exist.
+        type: list
+        elements: str
+        required: false
+        default: []
+      umbriel_config:
+        description:
+          - Settings rendered as TOML to C(~/.config/umbriel/config.toml) of every
+            user in O(umbriel_users). See U(https://docs.noctalia.dev/umbriel/configuration/).
+          - Nothing is written when empty.
+        type: dict
+        required: false
+        default: {}

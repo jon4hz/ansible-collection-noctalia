@@ -1,0 +1,38 @@
+---
+argument_specs:
+  main:
+    short_description: Install and configure the Luciole file manager.
+    description:
+      - Installs Luciole and writes a per-user configuration.
+      - On Fedora only nightly builds exist. They come from the Terra
+        repository, which is added by the C(terra) role.
+      - The config is checked with C(luciole config validate) before it is
+        written.
+      - Settings changed in the Luciole GUI are stored in
+        C(~/.config/luciole/settings.toml) and override the config managed by
+        this role.
+    options:
+      luciole_extra_packages:
+        description:
+          - Packages to install in addition to Luciole itself, which is
+            V(luciole) on Arch Linux and V(luciole-nightly) on Fedora.
+          - Use it for optional helpers, for example V(ffmpeg) or V(bat).
+        type: list
+        elements: str
+        required: false
+        default: []
+      luciole_users:
+        description:
+          - Users to write the config for. They must already exist.
+        type: list
+        elements: str
+        required: false
+        default: []
+      luciole_config:
+        description:
+          - Settings rendered as TOML to C(~/.config/luciole/config.toml) of every
+            user in O(luciole_users). See U(https://docs.noctalia.dev/luciole/configuration/).
+          - Nothing is written when empty.
+        type: dict
+        required: false
+        default: {}

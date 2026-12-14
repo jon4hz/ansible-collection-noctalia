@@ -1,0 +1,27 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Validate the config of each user
+      ansible.builtin.command:
+        cmd: "luciole config validate /home/{{ item }}/.config/luciole/config.toml"
+      loop: [cyclops, storm]
+      changed_when: false
+
+    - name: Read the config
+      ansible.builtin.slurp:
+        src: /home/storm/.config/luciole/config.toml
+      register: luciole_config_file
+
+    - name: Stat the config
+      ansible.builtin.stat:
+        path: /home/storm/.config/luciole/config.toml
+      register: luciole_config_stat
+
+    - name: The config holds the settings and belongs to the user
+      ansible.builtin.assert:
+        that:
+          - "'[browser]\nview_mode = \"list\"' in luciole_config_file.content | b64decode"
+          - luciole_config_stat.stat.pw_name == 'storm'

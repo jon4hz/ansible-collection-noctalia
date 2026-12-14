@@ -1,0 +1,9 @@
+{# Shared by every molecule scenario, selected through MOLECULE_DISTRO -#}
+{% set distro = lookup('env', 'MOLECULE_DISTRO') | default('fedora45', true) -%}
+{% if distro == 'archlinux' -%}
+FROM docker.io/library/archlinux:latest
+RUN pacman -Syu --noconfirm python sudo
+CMD ["/usr/lib/systemd/systemd"]
+{% else -%}
+FROM ghcr.io/projectpotos/docker-{{ distro }}-ansible:latest
+{% endif %}

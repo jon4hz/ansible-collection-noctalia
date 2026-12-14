@@ -1,0 +1,12 @@
+---
+# Packages to install
+umbriel_packages:
+  - umbriel
+
+# Users to configure umbriel for, they must already exist
+umbriel_users: []
+
+# Settings written to ~/.config/umbriel/config.toml of every user, see
+# https://docs.noctalia.dev/umbriel/configuration/
+# Nothing is written when empty, umbriel then uses its packaged config.
+umbriel_config: {}

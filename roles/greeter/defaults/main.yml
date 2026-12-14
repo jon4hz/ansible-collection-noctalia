@@ -1,0 +1,13 @@
+---
+# Packages to install
+greeter_packages:
+  - noctalia-greeter
+
+# Settings written to /var/lib/noctalia-greeter/greeter.toml, see
+# https://docs.noctalia.dev/greeter/configuration/
+# Nothing is written when empty.
+greeter_config: {}
+
+# Make greetd the display manager. This replaces the current display manager
+# on the next boot, the running one is left alone.
+greeter_enabled: true

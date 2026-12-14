@@ -1,0 +1,23 @@
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: ${MOLECULE_PROJECT_DIRECTORY}/tests/requirements.yml
+
+driver:
+  name: podman
+
+platforms:
+  - name: noctalia-luciole
+    image: "noctalia-${MOLECULE_DISTRO:-fedora45}"
+    dockerfile: ../../../tests/molecule/Dockerfile.j2
+    pre_build_image: false
+    override_command: false
+    privileged: false
+    systemd: "true"
+
+provisioner:
+  name: ansible
+
+verifier:
+  name: ansible

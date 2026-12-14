@@ -1,0 +1,20 @@
+---
+# Packages to install
+noctalia_packages:
+  - noctalia
+
+# Users to configure noctalia for, they must already exist
+noctalia_users: []
+
+# Settings written to ~/.config/noctalia/config.toml of every user, see
+# https://docs.noctalia.dev/noctalia/v5.7.0/configuration/
+# Nothing is written when empty.
+noctalia_config: {}
+
+# Custom palette files to copy to ~/.config/noctalia/palettes/ of every user
+noctalia_palettes: []
+
+# Systemd user unit that starts noctalia, e.g. `umbriel-session.target`,
+# `niri.service` or `wayland-session@hyprland.desktop.target`.
+# The user unit is not installed when empty.
+noctalia_service_wanted_by: ""

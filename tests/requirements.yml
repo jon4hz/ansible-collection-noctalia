@@ -1,0 +1,5 @@
+---
+# collection dependencies for tests
+collections:
+  - name: containers.podman
+  - name: community.general

@@ -1,0 +1,4 @@
+---
+# Fedora only has nightly builds of luciole
+__luciole_packages:
+  - luciole-nightly

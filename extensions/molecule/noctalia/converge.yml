@@ -1,0 +1,27 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    noctalia_users:
+      - cyclops
+      - storm
+    noctalia_config:
+      theme:
+        mode: dark
+        source: custom
+        custom_palette: Cerebro
+      bar:
+        default:
+          position: top
+      plugins:
+        enabled:
+          - noctalia/screen_recorder
+    noctalia_palettes:
+      - "{{ playbook_dir }}/files/Cerebro.json"
+    noctalia_service_wanted_by: umbriel-session.target
+  tasks:
+    - name: Run the noctalia role
+      ansible.builtin.include_role:
+        name: jon4hz.noctalia.noctalia

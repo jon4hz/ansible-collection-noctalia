@@ -1,0 +1,22 @@
+---
+- name: Add the Terra repository
+  ansible.builtin.include_role:
+    name: jon4hz.noctalia.terra
+
+- name: Install umbriel
+  ansible.builtin.package:
+    name: "{{ umbriel_packages }}"
+    state: present
+
+- name: Look up the users
+  ansible.builtin.getent:
+    database: passwd
+
+- name: Configure umbriel for each user
+  ansible.builtin.include_tasks: user.yml
+  vars:
+    __umbriel_user_home: "{{ ansible_facts['getent_passwd'][umbriel_user][4] }}"
+    __umbriel_user_group: "{{ ansible_facts['getent_passwd'][umbriel_user][2] }}"
+  loop: "{{ umbriel_users }}"
+  loop_control:
+    loop_var: umbriel_user

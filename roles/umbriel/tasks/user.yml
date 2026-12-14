@@ -1,0 +1,18 @@
+---
+- name: user | Create the config directory
+  ansible.builtin.file:
+    path: "{{ __umbriel_user_home }}/.config/umbriel"
+    state: directory
+    owner: "{{ umbriel_user }}"
+    group: "{{ __umbriel_user_group }}"
+    mode: "0755"
+
+- name: user | Write the config
+  ansible.builtin.copy:
+    content: "# Managed by Ansible\n{{ umbriel_config | jon4hz.noctalia.to_toml }}"
+    dest: "{{ __umbriel_user_home }}/.config/umbriel/config.toml"
+    owner: "{{ umbriel_user }}"
+    group: "{{ __umbriel_user_group }}"
+    mode: "0644"
+    validate: umbriel config validate -c %s
+  when: umbriel_config | length > 0

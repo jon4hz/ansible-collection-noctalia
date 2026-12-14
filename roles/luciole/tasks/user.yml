@@ -1,0 +1,18 @@
+---
+- name: user | Create the config directory
+  ansible.builtin.file:
+    path: "{{ __luciole_user_home }}/.config/luciole"
+    state: directory
+    owner: "{{ luciole_user }}"
+    group: "{{ __luciole_user_group }}"
+    mode: "0755"
+
+- name: user | Write the config
+  ansible.builtin.copy:
+    content: "# Managed by Ansible\n{{ luciole_config | jon4hz.noctalia.to_toml }}"
+    dest: "{{ __luciole_user_home }}/.config/luciole/config.toml"
+    owner: "{{ luciole_user }}"
+    group: "{{ __luciole_user_group }}"
+    mode: "0644"
+    validate: luciole config validate %s
+  when: luciole_config | length > 0

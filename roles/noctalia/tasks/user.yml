@@ -1,0 +1,64 @@
+---
+- name: user | Create the config directory
+  ansible.builtin.file:
+    path: "{{ __noctalia_user_home }}/.config/noctalia/palettes"
+    state: directory
+    owner: "{{ noctalia_user }}"
+    group: "{{ __noctalia_user_group }}"
+    mode: "0755"
+
+- name: user | Write the config
+  ansible.builtin.copy:
+    content: "# Managed by Ansible\n{{ noctalia_config | jon4hz.noctalia.to_toml }}"
+    dest: "{{ __noctalia_user_home }}/.config/noctalia/config.toml"
+    owner: "{{ noctalia_user }}"
+    group: "{{ __noctalia_user_group }}"
+    mode: "0644"
+  when: noctalia_config | length > 0
+
+# noctalia validates the merged config directory, not a single file
+- name: user | Validate the config
+  ansible.builtin.command:
+    cmd: noctalia config validate
+  environment:
+    NOCTALIA_CONFIG_HOME: "{{ __noctalia_user_home }}/.config"
+  changed_when: false
+
+- name: user | Install the palettes
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ __noctalia_user_home }}/.config/noctalia/palettes/"
+    owner: "{{ noctalia_user }}"
+    group: "{{ __noctalia_user_group }}"
+    mode: "0644"
+  loop: "{{ noctalia_palettes }}"
+
+- name: user | Start noctalia with the session
+  when: noctalia_service_wanted_by | length > 0
+  block:
+    - name: user | Create the systemd user directories
+      ansible.builtin.file:
+        path: "{{ __noctalia_user_home }}/.config/systemd/user/{{ noctalia_service_wanted_by }}.wants"
+        state: directory
+        owner: "{{ noctalia_user }}"
+        group: "{{ __noctalia_user_group }}"
+        mode: "0755"
+
+    - name: user | Install the noctalia user unit
+      ansible.builtin.copy:
+        src: /usr/share/noctalia/assets/noctalia.service
+        remote_src: true
+        dest: "{{ __noctalia_user_home }}/.config/systemd/user/noctalia.service"
+        owner: "{{ noctalia_user }}"
+        group: "{{ __noctalia_user_group }}"
+        mode: "0644"
+
+    # Same result as `systemctl --user enable`, without needing a running user manager
+    - name: user | Enable the noctalia user unit
+      ansible.builtin.file:
+        src: ../noctalia.service
+        dest: "{{ __noctalia_user_home }}/.config/systemd/user/{{ noctalia_service_wanted_by }}.wants/noctalia.service"
+        state: link
+        follow: false
+        owner: "{{ noctalia_user }}"
+        group: "{{ __noctalia_user_group }}"

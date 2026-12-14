@@ -1,0 +1,38 @@
+---
+name: "CI"
+
+concurrency:
+  group: ${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ci:
+    permissions:
+      contents: read
+    uses: projectpotos/actions/.github/workflows/test-ansible-collection.yaml@60001bf86fe665f84dfaedd1f6bc03073a11bea5 # v0.8.0
+    with:
+      molecule-scenarios: '["noctalia", "greeter", "umbriel", "luciole"]'
+      molecule-distros: '["fedora45", "archlinux"]'
+
+  all_green:
+    name: all_green
+    if: ${{ always() }}
+    needs:
+      - ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Verify no required job failed or was cancelled
+        uses: projectpotos/actions/all-green@60001bf86fe665f84dfaedd1f6bc03073a11bea5 # v0.8.0
+        with:
+          needs: ${{ toJSON(needs) }}

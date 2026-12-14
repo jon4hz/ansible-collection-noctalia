@@ -1,0 +1,10 @@
+---
+argument_specs:
+  main:
+    short_description: Add the Terra package repository on Fedora.
+    description:
+      - Adds the L(Terra,https://terrapkg.com) repository on Fedora and does
+        nothing on other distributions.
+      - The C(greeter), C(umbriel) and C(luciole) roles include it because
+        Fedora does not package those projects itself.
+    options: {}

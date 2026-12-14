@@ -1,0 +1,17 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    umbriel_users:
+      - cyclops
+      - storm
+    umbriel_config:
+      input:
+        touchpad:
+          enabled: false
+  tasks:
+    - name: Run the umbriel role
+      ansible.builtin.include_role:
+        name: jon4hz.noctalia.umbriel
